@@ -1,0 +1,196 @@
+---
+grails:
+    profile: web
+    codegen:
+        defaultPackage: inventory.service.backend
+    gorm:
+        reactor:
+            events: false
+info:
+    app:
+        name: '@info.app.name@'
+        version: '@info.app.version@'
+        grailsVersion: '@info.app.grailsVersion@'
+spring:
+    jmx:
+        unique-names: true
+    main:
+        banner-mode: "off"
+    autoconfigure:
+        exclude:
+            - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+            - org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+    groovy:
+        template:
+            check-template-location: false
+    devtools:
+        restart:
+            additional-exclude:
+                - '*.gsp'
+                - '**/*.gsp'
+                - '*.gson'
+                - '**/*.gson'
+                - 'logback-spring.xml'
+                - '*.properties'
+
+# ── JWT ──────────────────────────────────────────────────────────────────────
+# Override jwt.secret with a strong environment variable in production:
+#   export JWT_SECRET=<64-char random string>
+jwt:
+    secret: ${JWT_SECRET:InventoryManagementSystemSecretKey2025VeryLongSecureKeyForJWTSigning}
+    expiration: 86400000
+    refresh-expiration: 604800000
+
+# ── CORS ─────────────────────────────────────────────────────────────────────
+# In production, restrict allowed-origins to your actual frontend domain.
+cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+    allowed-methods: "GET,POST,PUT,DELETE,PATCH,OPTIONS"
+    allowed-headers: "Authorization,Content-Type,Accept,X-Requested-With"
+
+environments:
+    development:
+        management:
+            endpoints:
+                enabled-by-default: true
+                web:
+                    base-path: '/actuator'
+                    exposure:
+                        # Only expose health and info in development
+                        include: 'health,info'
+    production:
+        management:
+            endpoints:
+                enabled-by-default: false
+
+---
+grails:
+    mime:
+        disable:
+            accept:
+                header:
+                    userAgents:
+                        - Gecko
+                        - WebKit
+                        - Presto
+                        - Trident
+        types:
+            all: '*/*'
+            atom: application/atom+xml
+            css: text/css
+            csv: text/csv
+            form: application/x-www-form-urlencoded
+            html:
+              - text/html
+              - application/xhtml+xml
+            js: text/javascript
+            json:
+              - application/json
+              - text/json
+            multipartForm: multipart/form-data
+            pdf: application/pdf
+            rss: application/rss+xml
+            text: text/plain
+            hal:
+              - application/hal+json
+              - application/hal+xml
+            xml:
+              - text/xml
+              - application/xml
+    urlmapping:
+        cache:
+            maxsize: 1000
+    controllers:
+        defaultScope: singleton
+    converters:
+        encoding: UTF-8
+    views:
+        default:
+            codec: html
+        gsp:
+            encoding: UTF-8
+            htmlcodec: xml
+            codecs:
+                expression: html
+                scriptlet: html
+                taglib: none
+                staticparts: none
+
+---
+hibernate:
+    cache:
+        queries: false
+        use_second_level_cache: false
+        use_query_cache: false
+    dialect: org.hibernate.dialect.MySQLDialect
+
+# ── MySQL datasource ──────────────────────────────────────────────────────────
+# Override DB credentials with environment variables in production:
+#   export DB_URL=jdbc:mysql://host:3306/dbname
+#   export DB_USER=appuser
+#   export DB_PASS=strongpassword
+dataSource:
+    pooled: true
+    jmxExport: true
+    driverClassName: com.mysql.cj.jdbc.Driver
+    username: ${DB_USER:root}
+    password: ${DB_PASS:Database#912}
+    url: ${DB_URL:jdbc:mysql://localhost:3306/eduplus-inventory?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&createDatabaseIfNotExist=true}
+
+environments:
+    development:
+        dataSource:
+            dbCreate: update
+            url: ${DB_URL:jdbc:mysql://localhost:3306/eduplus-inventory?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&createDatabaseIfNotExist=true}
+            username: ${DB_USER:root}
+            password: ${DB_PASS:Database#912}
+            properties:
+                jmxEnabled: true
+                initialSize: 3
+                maxActive: 20
+                minIdle: 3
+                maxIdle: 10
+                maxWait: 10000
+                maxAge: 600000
+                timeBetweenEvictionRunsMillis: 5000
+                minEvictableIdleTimeMillis: 60000
+                validationQuery: SELECT 1
+                validationQueryTimeout: 3
+                validationInterval: 15000
+                testOnBorrow: true
+                testWhileIdle: true
+                testOnReturn: false
+                jdbcInterceptors: ConnectionState
+                defaultTransactionIsolation: 2
+
+    test:
+        dataSource:
+            dbCreate: create-drop
+            url: jdbc:mysql://localhost:3306/eduplus-inventory-test?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&createDatabaseIfNotExist=true
+            username: ${DB_USER:root}
+            password: ${DB_PASS:Database#912}
+
+    production:
+        dataSource:
+            dbCreate: none
+            url: ${DB_URL:jdbc:mysql://localhost:3306/eduplus-inventory?useSSL=false&serverTimezone=UTC&characterEncoding=UTF-8}
+            username: ${DB_USER:root}
+            password: ${DB_PASS:Database#912}
+            properties:
+                jmxEnabled: true
+                initialSize: 5
+                maxActive: 50
+                minIdle: 5
+                maxIdle: 25
+                maxWait: 10000
+                maxAge: 600000
+                timeBetweenEvictionRunsMillis: 5000
+                minEvictableIdleTimeMillis: 60000
+                validationQuery: SELECT 1
+                validationQueryTimeout: 3
+                validationInterval: 15000
+                testOnBorrow: true
+                testWhileIdle: true
+                testOnReturn: false
+                jdbcInterceptors: ConnectionState
+                defaultTransactionIsolation: 2
